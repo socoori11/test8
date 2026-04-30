@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>덧셈기 (쉼표)</title>
+<style>
+  body { font-family: Arial; padding: 30px; }
+  .btn {
+    display:inline-block;
+    padding:20px;
+    margin:10px;
+    background:#444;
+    color:#fff;
+    cursor:pointer;
+  }
+  #dis {
+    font-size:30px;
+    margin-bottom:20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="dis">0</div>
+
+<div class="btn" data-num="1">1</div>
+<div class="btn" data-num="+">+</div>
+<div class="btn" data-num="2">2</div>
+<div class="btn" data-num="=">=</div>
+<div class="btn" data-num="back">←</div>
+<div class="btn" data-num="clear">C</div>
+
+<script>
+const btns = document.querySelectorAll('.btn')
+const dis = document.getElementById('dis')
+
+let expr = ''
+
+btns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+
+    const v = btn.dataset.num
+
+    if (v === 'clear') {
+      expr = ''
+      dis.innerText = '0'
+      return
+    }
+      
+    if (v === 'back') {
+      expr = expr.slice(0, -1)
+      dis.innerText = expr === '' ? '0' : expr
+      return
+    }
+
+    if (v === '=') {
+
+      if (expr === '' || expr.endsWith('+')) {
+        dis.innerText = '에러'
+        expr = ''
+        return
+      }
+
+      const result = eval(expr)
+      dis.innerText = Number(result).toLocaleString()
+      expr = String(result)
+      return
+    }
+
+    // ⭐ 핵심 수정 부분
+    expr += v
+
+    const parts = expr.split('+')
+
+    if (parts.length === 1) {
+      dis.innerText = Number(parts[0]).toLocaleString()
+    } else {
+      dis.innerText =
+        Number(parts[0]).toLocaleString() + ' + ' +
+        (parts[1] ? Number(parts[1]).toLocaleString() : '')
+    }
+
+    return
+
+  })
+})
+</script>
+
+</body>
+</html>
