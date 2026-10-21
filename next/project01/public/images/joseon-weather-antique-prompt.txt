@@ -1,0 +1,4 @@
+Generation mode: built-in image_gen edit.
+Reference: joseon-weather-sky.webp
+Prompt:
+Edit this weather website background into an understated antique Joseon Korean ink-and-light-color painting on aged hanji. Preserve the wide composition, traditional hanok houses in the bottom third and expansive sky above, roof shapes and courtyard. Change the vivid blue sky to extremely soft desaturated celadon blue-gray ink wash fading into warm ivory aged paper, with faint wispy cloud washes and generous unpainted paper space. Tone all colors down to natural aged pigments: charcoal gray roofs, weathered warm umber timber, dusty olive foliage, pale sand. Restrained, sophisticated, quiet historical painting atmosphere, delicate visible brushwork and paper fibers. No saturated cyan or cobalt, no bright cartoon colors, no text, seal, logos or watermark. Keep the architectural layout and aspect ratio.

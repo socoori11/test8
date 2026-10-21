@@ -1,0 +1,17 @@
+@use "@/styles/giwa";
+
+.page { max-width:960px; margin:auto; padding:60px 24px 100px; > div:first-child { p { color:#8e3d2e; letter-spacing:2px; font-size:13px; } h1 { font-family: var(--font-gungseo); font-size:40px; margin:16px 0; } } section { padding:28px; background:#fffaf1; border:1px solid #d6cdbb; border-radius:4px; > div { padding:16px 0; border-bottom:1px solid #e4dccd; } > div:last-child { display:flex; gap:12px; border-bottom:0; } strong { color:#29483e; } p { margin-top:8px; line-height:1.8; overflow-wrap:anywhere; white-space:pre-wrap; } input { flex:1; min-width:0; padding:14px; background:#fffdf8; border:1px solid #c8bfad; border-radius:4px; } button { padding:14px; background:#29483e; color:#fffaf1; border:0; border-radius:4px; } } }
+.description { color:#66675c; line-height:1.9; }
+@media(max-width:600px) { .page section > div:last-child { flex-direction:column; } }
+
+.page > div:first-child {
+  min-height: 300px;
+  padding: 40px 28px;
+  border: 1px solid #d6cdbb;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(250,245,233,.97), rgba(250,245,233,.65) 45%, rgba(250,245,233,.02) 75%), url('/images/joseon-chat-pipe.webp') center / cover no-repeat;
+}
+.description { margin: 20px 0; }
+@media(max-width:600px) { .page > div:first-child { min-height: 300px; padding: 24px 20px; background-image: linear-gradient(180deg, rgba(250,245,233,.96), rgba(250,245,233,.3) 65%, transparent), url('/images/joseon-chat-pipe.webp'); background-position: right bottom; } }
+
+.page section button { @include giwa.button; }

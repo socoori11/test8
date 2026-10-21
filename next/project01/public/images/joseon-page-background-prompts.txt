@@ -1,0 +1,10 @@
+Generation mode: built-in image_gen, three separate generation calls.
+
+Study: joseon-study-seodang.webp
+Use case: historical-scene. Create one wide landscape background illustration of a Joseon Korean seodang school interior, traditional low reading desks and bound books, inkstone, wooden beams and paper windows, view toward quiet courtyard. No pipes, no people, no modern objects. Refined ink watercolor on warm ivory hanji, muted pine green and natural wood brown, soft daylight. Details toward right and lower edges, pale quiet space at left for website title. No text or watermark.
+
+Chat: joseon-chat-pipe.webp
+Use case: historical-scene. Create one wide landscape background illustration focused on an unused traditional Korean Joseon gom-bang-dae long smoking pipe, slender bamboo stem and small metal bowl, resting on a simple wood pipe stand on a wooden table in a quiet sarangbang. Pipe is the clear prominent subject on the right side. No people, smoke, classroom, books or text. Refined watercolor on warm ivory hanji paper, warm wood brown, ink tones, muted green, elegant historical still life. Pale low-detail negative space on the left for website title. No watermark.
+
+Login and signup: joseon-auth-maru.webp
+Use case: historical-scene. Create one wide landscape background illustration of a quiet traditional Korean hanok daecheong-maru wooden hall and closed traditional wooden lattice paper room doors, Joseon architecture, sunlit warm wooden floor, wood pillars, soft courtyard light. No books, classroom desks, pipes, people, modern objects or text. Refined watercolor and ink on warm ivory hanji, natural wood brown and muted pine green, serene atmosphere, architectural details on right and lower edge, pale negative space on left. No watermark.

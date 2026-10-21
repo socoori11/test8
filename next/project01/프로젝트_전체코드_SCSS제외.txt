@@ -1,0 +1,3351 @@
+﻿프로젝트 전체 코드 (SCSS 제외)
+프로젝트 루트: C:\test\project01
+포함: 소스 코드, SQL, 테스트, 프로젝트 설정
+제외: SCSS/SASS, 환경변수·비밀키, 의존성·빌드 결과, 잠금 파일, 이미지, 문서·기존 TXT
+파일 목록
+eslint.config.mjs
+next.config.ts
+package.json
+server/package.json
+server/sql/add-local-auth.sql
+server/src/auth.js
+server/src/index.ts
+server/src/server.js
+server/src/setup-local-auth.js
+server/tests/local-auth.test.js
+server/tests/local-auth-db.test.js
+server/tsconfig.json
+src/app/(route)/chat/page.tsx
+src/app/(route)/login/LocalAuthForm.tsx
+src/app/(route)/login/page.tsx
+src/app/(route)/login/success/page.tsx
+src/app/(route)/signup/page.tsx
+src/app/(route)/study/page.tsx
+src/app/(route)/weather/page.tsx
+src/app/api/ai/route.ts
+src/app/api/weather/route.ts
+src/app/components/Cube.tsx
+src/app/components/Header.tsx
+src/app/components/HomeAnimations.tsx
+src/app/components/StudyCard.tsx
+src/app/components/ThreeBox.tsx
+src/app/layout.tsx
+src/app/page.tsx
+src/data/studyData.ts
+src/types/auth.ts
+src/types/chat.ts
+src/types/study.ts
+src/types/user.ts
+src/types/weather.ts
+tsconfig.json
+
+================================================================
+파일: eslint.config.mjs
+폴더: 
+전체 경로: C:\test\project01\eslint.config.mjs
+------------------------- 코드 시작 -------------------------
+// 코드 검사 규칙과 검사에서 제외할 폴더를 정합니다.
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+
+  globalIgnores([
+
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: next.config.ts
+폴더: 
+전체 경로: C:\test\project01\next.config.ts
+------------------------- 코드 시작 -------------------------
+// Next.js 실행과 빌드에 사용할 설정을 관리합니다.
+import type { NextConfig } from "next";
+
+const nextConfig: NextConfig = {
+  /* config options here */
+};
+
+export default nextConfig;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: package.json
+폴더: 
+전체 경로: C:\test\project01\package.json
+------------------------- 코드 시작 -------------------------
+{
+  "name": "project01",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "gsap": "^3.15.0",
+    "next": "16.3.4",
+    "openai": "^7.10.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sass": "^1.104.0",
+    "socket.io-client": "^4.8.3",
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.186.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.4",
+    "typescript": "^5"
+  }
+}
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/package.json
+폴더: server
+전체 경로: C:\test\project01\server\package.json
+------------------------- 코드 시작 -------------------------
+{
+  "name": "server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "src/server.js",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "db:setup-local-auth": "node src/setup-local-auth.js",
+    "test:auth": "node --test tests/local-auth.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-session": "^1.19.0",
+    "mysql2": "^3.24.4",
+    "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.5.1",
+    "tsx": "^4.23.13",
+    "typescript": "^7.0.2"
+  }
+}
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/sql/add-local-auth.sql
+폴더: server/sql
+전체 경로: C:\test\project01\server\sql\add-local-auth.sql
+------------------------- 코드 시작 -------------------------
+-- 일반 계정의 비밀번호 해시를 저장할 칼럼을 추가합니다.
+-- 비밀번호가 없는 소셜 계정은 NULL로 둡니다.
+ALTER TABLE users
+  ADD COLUMN password_hash VARCHAR(255) NULL;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/src/auth.js
+폴더: server/src
+전체 경로: C:\test\project01\server\src\auth.js
+------------------------- 코드 시작 -------------------------
+// DB 연결과 회원가입, 로그인, 로그아웃을 처리하는 파일입니다.
+import express from "express";
+import bcrypt from "bcrypt";
+import mysql from "mysql2/promise";
+import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
+
+dotenv.config({ path: fileURLToPath(new URL("../.env", import.meta.url)), quiet: true });
+
+// server/.env에 적은 정보로 MySQL에 연결합니다.
+export const db = mysql.createPool({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT || 3306),
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  ssl: { rejectUnauthorized: false },
+});
+
+const router = express.Router();
+
+// 페이지 조회나 채팅으로는 만료 시간이 늘어나지 않습니다.
+router.use((req, res, next) => {
+  if (req.session.user && (!req.session.expiresAt || req.session.expiresAt <= Date.now())) {
+    return req.session.destroy((error) => {
+      if (error) return next(error);
+      res.clearCookie("connect.sid", { path: "/" });
+      res.status(401).json({ message: "로그인 시간이 만료되었습니다." });
+    });
+  }
+  next();
+});
+
+// 같은 사람이 가입과 로그인을 너무 많이 시도하면 1분 동안 제한합니다.
+const attempts = new Map();
+router.use(["/signup", "/login"], (req, res, next) => {
+  const now = Date.now();
+  for (const [ip, attempt] of attempts) {
+    if (attempt.expiresAt <= now) attempts.delete(ip);
+  }
+  const attempt = attempts.get(req.ip) || { count: 0, expiresAt: now + 60_000 };
+  attempt.count += 1;
+  attempts.set(req.ip, attempt);
+  if (attempt.count > 15) {
+    res.set("Retry-After", String(Math.ceil((attempt.expiresAt - now) / 1000)));
+    return res.status(429).json({ message: "요청이 너무 많습니다. 1분 후 다시 시도해주세요." });
+  }
+  next();
+});
+
+// 회원가입: 입력 확인 → 비밀번호 변환 → DB 저장
+router.post("/signup", async (req, res) => {
+  const { username, password, email, name } = req.body || {};
+
+  // 1. 아이디, 비밀번호, 이메일이 올바르게 입력됐는지 확인합니다.
+  if (typeof username !== "string" || typeof password !== "string" || typeof email !== "string") {
+    return res.status(400).json({ message: "아이디, 비밀번호, 이메일을 입력해주세요." });
+  }
+  const loginId = username.trim().toLowerCase();
+  const userEmail = email.trim().toLowerCase();
+  if (!/^[a-z0-9_]{4,30}$/.test(loginId)) {
+    return res.status(400).json({ message: "아이디는 영문, 숫자, 밑줄(_)로 4~30자 입력해주세요." });
+  }
+  // bcrypt는 최대 72바이트를 비교합니다. 한글은 한 글자가 여러 바이트입니다.
+  if (password.length < 8 || !password.trim() || Buffer.byteLength(password, "utf8") > 72) {
+    return res.status(400).json({ message: "비밀번호는 8자 이상, 72바이트 이내로 입력해주세요. 공백만 사용할 수 없습니다." });
+  }
+  if (userEmail.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(userEmail)) {
+    return res.status(400).json({ message: "올바른 이메일을 150자 이내로 입력해주세요." });
+  }
+
+  try {
+    // 2. 비밀번호를 그대로 저장하지 않고 bcrypt로 바꿉니다.
+    const hash = await bcrypt.hash(password, 10);
+
+    // 3. ? 자리에 배열의 값이 순서대로 들어갑니다.
+    await db.execute(
+      `INSERT INTO users (provider, provider_id, nickname, email, password_hash)
+       VALUES ('local', ?, ?, ?, ?)`,
+      [loginId, typeof name === "string" && name.trim() ? name.trim().slice(0, 30) : loginId, userEmail, hash]
+    );
+    res.status(201).json({ message: "회원가입이 완료되었습니다. 로그인해주세요." });
+  } catch (error) {
+    if (error.code === "ER_DUP_ENTRY") {
+      return res.status(409).json({ message: "이미 사용 중인 아이디입니다." });
+    }
+    console.error("회원가입 오류:", error.code);
+    res.status(500).json({ message: "회원가입 중 오류가 발생했습니다." });
+  }
+});
+
+// 로그인: 회원 찾기 → 비밀번호 비교 → 세션에 사용자 저장
+router.post("/login", async (req, res, next) => {
+  const { username, password } = req.body || {};
+  if (typeof username !== "string" || typeof password !== "string") {
+    return res.status(400).json({ message: "아이디와 비밀번호를 입력해주세요." });
+  }
+  const loginId = username.trim().toLowerCase();
+  if (!/^[a-z0-9_]{4,30}$/.test(loginId) || password.length < 8 || password.length > 128) {
+    return res.status(400).json({ message: "아이디와 비밀번호의 입력 형식을 확인해주세요." });
+  }
+
+  try {
+    // 1. 입력한 아이디로 회원을 찾습니다.
+    const [users] = await db.execute(
+      "SELECT id, provider, nickname, password_hash FROM users WHERE provider = 'local' AND provider_id = ?",
+      [loginId]
+    );
+    const user = users[0];
+    if (!user || typeof user.password_hash !== "string") {
+      return res.status(401).json({ message: "아이디 또는 비밀번호가 올바르지 않습니다." });
+    }
+
+    // 2. 입력한 비밀번호와 DB에 저장한 값을 비교합니다.
+    let passwordMatches = false;
+    if (user.password_hash.startsWith("scrypt-v1:")) {
+      // 예전 회원만 이 과정을 거칩니다. 새 회원은 아래 bcrypt.compare를 사용합니다.
+      passwordMatches = await checkOldPassword(password, user.password_hash);
+      if (passwordMatches && Buffer.byteLength(password, "utf8") <= 72) {
+        const hash = await bcrypt.hash(password, 10);
+        await db.execute("UPDATE users SET password_hash = ? WHERE id = ?", [hash, user.id]);
+      }
+    } else if (Buffer.byteLength(password, "utf8") <= 72) {
+      passwordMatches = await bcrypt.compare(password, user.password_hash);
+    }
+    if (!passwordMatches) {
+      return res.status(401).json({ message: "아이디 또는 비밀번호가 올바르지 않습니다." });
+    }
+
+    // 3. 로그인 번호를 새로 만들고 세션에 사용자 정보를 저장합니다.
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.user = { id: user.id, provider: user.provider, nickname: user.nickname };
+      res.set("Cache-Control", "no-store");
+      req.session.expiresAt = Date.now() + 30 * 60 * 1000;
+      res.json({ message: "로그인되었습니다.", user: req.session.user, expiresAt: req.session.expiresAt });
+    });
+  } catch (error) {
+    console.error("로그인 오류:", error.code || error.name);
+    res.status(500).json({ message: "로그인 중 오류가 발생했습니다." });
+  }
+});
+
+// 로그인 확인: 세션에 사용자 정보가 있는지 확인합니다.
+router.get("/me", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (!req.session.user) {
+    return res.status(401).json({ message: "다시 로그인해주세요." });
+  }
+  try {
+    const [users] = await db.execute(
+      "SELECT id, provider, nickname FROM users WHERE id = ?",
+      [req.session.user.id]
+    );
+    if (!users[0]) {
+      return res.status(401).json({ message: "사용자를 찾을 수 없습니다." });
+    }
+    res.json({ message: "로그인 상태입니다.", user: users[0], expiresAt: req.session.expiresAt });
+  } catch (error) {
+    console.error("로그인 확인 오류:", error.code);
+    res.status(500).json({ message: "로그인 정보를 불러오지 못했습니다." });
+  }
+});
+
+// 연장을 선택했을 때만 서버 만료 시간과 쿠키를 30분으로 갱신합니다.
+router.post("/extend", (req, res, next) => {
+  const frontUrl = process.env.FRONT_URL || "http://localhost:3000";
+  if (req.get("Origin") !== new URL(frontUrl).origin) return res.status(403).json({ message: "허용되지 않은 요청 출처입니다." });
+  if (!req.session.user) return res.status(401).json({ message: "다시 로그인해주세요." });
+  req.session.expiresAt = Date.now() + 30 * 60 * 1000;
+  req.session.cookie.maxAge = 30 * 60 * 1000;
+  req.session.save((error) => {
+    if (error) return next(error);
+    res.set("Cache-Control", "no-store");
+    res.json({ message: "로그인 시간이 연장되었습니다.", user: req.session.user, expiresAt: req.session.expiresAt });
+  });
+});
+
+// 로그아웃: 서버의 세션과 브라우저의 쿠키를 지웁니다.
+router.post("/logout", (req, res, next) => {
+  const frontUrl = process.env.FRONT_URL || "http://localhost:3000";
+  if (req.get("Origin") !== new URL(frontUrl).origin) {
+    return res.status(403).json({ message: "허용되지 않은 요청 출처입니다." });
+  }
+  req.session.destroy((error) => {
+    if (error) return next(error);
+    res.clearCookie("connect.sid", { path: "/" });
+    res.json({ message: "로그아웃되었습니다." });
+  });
+});
+
+// 소셜 로그인 전후가 같은 요청인지 확인할 번호를 세션에 저장합니다.
+const startOAuth = (req, provider) => {
+  const state = randomBytes(32).toString("hex");
+  req.session.oauth = { state, provider, expiresAt: Date.now() + 10 * 60 * 1000 };
+  return state;
+};
+
+// 확인 번호는 10분 동안 한 번만 사용할 수 있습니다.
+const verifyOAuth = (req, provider) => {
+  const saved = req.session.oauth;
+  delete req.session.oauth;
+  return saved && saved.provider === provider && saved.state === req.query.state && saved.expiresAt > Date.now();
+};
+
+// 소셜 사용자가 처음 로그인하면 저장하고, 다시 로그인하면 정보를 갱신합니다.
+const saveUser = async ({
+  provider,
+  providerId,
+  nickname,
+  email,
+  profileImage,
+}) => {
+  const sql = `
+    INSERT INTO users (
+      provider,
+      provider_id,
+      nickname,
+      email,
+      profile_image
+    )
+    VALUES (?, ?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE
+      nickname = VALUES(nickname),
+      email = VALUES(email),
+      profile_image = VALUES(profile_image)
+  `;
+
+  await db.execute(sql, [
+    provider,
+    providerId,
+    nickname,
+    email,
+    profileImage,
+  ]);
+
+  const [rows] = await db.execute(
+    `
+      SELECT
+        id,
+        provider,
+        provider_id AS providerId,
+        nickname,
+        email,
+        profile_image AS profileImage
+      FROM users
+      WHERE provider = ?
+      AND provider_id = ?
+    `,
+    [provider, providerId]
+  );
+
+  return rows[0];
+};
+
+// 카카오 로그인 화면으로 이동합니다.
+router.get("/kakao", (req, res) => {
+  const state = startOAuth(req, "kakao");
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: process.env.KAKAO_CLIENT_ID,
+    redirect_uri: process.env.KAKAO_REDIRECT_URI,
+    state,
+  });
+
+  res.redirect(
+    `https://kauth.kakao.com/oauth/authorize?${params.toString()}`
+  );
+});
+
+// 카카오가 보낸 코드로 사용자 정보를 받은 뒤 로그인 쿠키를 발급합니다.
+router.get("/kakao/callback", async (req, res, next) => {
+  try {
+    if (!verifyOAuth(req, "kakao")) {
+      return res.status(400).send("로그인 요청이 만료되었거나 일치하지 않습니다. 다시 로그인해주세요.");
+    }
+    const code = req.query.code;
+
+    if (!code) {
+      return res.status(400).send("카카오 인가 코드가 없습니다.");
+    }
+
+    const tokenBody = new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: process.env.KAKAO_CLIENT_ID,
+      redirect_uri: process.env.KAKAO_REDIRECT_URI,
+      code: String(code),
+    });
+
+    if (process.env.KAKAO_CLIENT_SECRET) {
+      tokenBody.append(
+        "client_secret",
+        process.env.KAKAO_CLIENT_SECRET
+      );
+    }
+
+    const tokenResponse = await fetch(
+      "https://kauth.kakao.com/oauth/token",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type":
+            "application/x-www-form-urlencoded;charset=utf-8",
+        },
+        body: tokenBody,
+      }
+    );
+
+    if (!tokenResponse.ok) {
+      throw new Error("카카오 토큰 요청 실패");
+    }
+
+    const tokenData = await tokenResponse.json();
+
+    const userResponse = await fetch(
+      "https://kapi.kakao.com/v2/user/me",
+      {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+        },
+      }
+    );
+
+    if (!userResponse.ok) {
+      throw new Error("카카오 사용자 정보 요청 실패");
+    }
+
+    const kakaoUser = await userResponse.json();
+
+    const user = await saveUser({
+      provider: "kakao",
+      providerId: String(kakaoUser.id),
+      nickname:
+        kakaoUser.kakao_account?.profile?.nickname ||
+        "카카오 사용자",
+      email:
+        kakaoUser.kakao_account?.email || null,
+      profileImage:
+        kakaoUser.kakao_account?.profile
+          ?.thumbnail_image_url || null,
+    });
+
+    // 로그인 번호를 새로 만들고 사용자 정보를 세션에 담습니다.
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.user = { id: user.id, provider: user.provider, nickname: user.nickname };
+      // 세션 저장이 끝난 다음 채팅 화면으로 이동합니다.
+      req.session.expiresAt = Date.now() + 30 * 60 * 1000;
+      req.session.save((error) => {
+        if (error) return next(error);
+        res.redirect(`${process.env.FRONT_URL}/login/success`);
+      });
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).send("카카오 로그인 처리 중 오류가 발생했습니다.");
+  }
+});
+
+// 네이버 로그인 화면으로 이동합니다.
+router.get("/naver", (req, res) => {
+  const state = startOAuth(req, "naver");
+
+  const params = new URLSearchParams({
+    response_type: "code",
+    client_id: process.env.NAVER_CLIENT_ID,
+    redirect_uri: process.env.NAVER_REDIRECT_URI,
+    state,
+  });
+
+  res.redirect(
+    `https://nid.naver.com/oauth2.0/authorize?${params.toString()}`
+  );
+});
+
+// 네이버가 보낸 코드로 사용자 정보를 받은 뒤 로그인 쿠키를 발급합니다.
+router.get("/naver/callback", async (req, res, next) => {
+  try {
+    if (!verifyOAuth(req, "naver")) {
+      return res.status(400).send("로그인 요청이 만료되었거나 일치하지 않습니다. 다시 로그인해주세요.");
+    }
+    const code = req.query.code;
+    const state = req.query.state;
+
+    if (!code || !state) {
+      return res.status(400).send("네이버 인가 코드가 없습니다.");
+    }
+
+    const params = new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: process.env.NAVER_CLIENT_ID,
+      client_secret: process.env.NAVER_CLIENT_SECRET,
+      code: String(code),
+      state: String(state),
+    });
+
+    const tokenResponse = await fetch(
+      `https://nid.naver.com/oauth2.0/token?${params.toString()}`
+    );
+
+    if (!tokenResponse.ok) {
+      throw new Error("네이버 토큰 요청 실패");
+    }
+
+    const tokenData = await tokenResponse.json();
+
+    const userResponse = await fetch(
+      "https://openapi.naver.com/v1/nid/me",
+      {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+        },
+      }
+    );
+
+    if (!userResponse.ok) {
+      throw new Error("네이버 사용자 정보 요청 실패");
+    }
+
+    const naverUser = await userResponse.json();
+    const profile = naverUser.response;
+
+    const user = await saveUser({
+      provider: "naver",
+      providerId: profile.id,
+      nickname:
+        profile.nickname ||
+        profile.name ||
+        "네이버 사용자",
+      email: profile.email || null,
+      profileImage:
+        profile.profile_image || null,
+    });
+
+    // 로그인 번호를 새로 만들고 사용자 정보를 세션에 담습니다.
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.user = { id: user.id, provider: user.provider, nickname: user.nickname };
+      // 세션 저장이 끝난 다음 채팅 화면으로 이동합니다.
+      req.session.expiresAt = Date.now() + 30 * 60 * 1000;
+      req.session.save((error) => {
+        if (error) return next(error);
+        res.redirect(`${process.env.FRONT_URL}/login/success`);
+      });
+    });
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).send("네이버 로그인 처리 중 오류가 발생했습니다.");
+  }
+});
+
+// 예전 scrypt 계정의 로그인만 돕습니다. 새 회원가입에서는 사용하지 않습니다.
+const checkOldPassword = async (password, savedPassword) => {
+  const [version, salt, savedHash] = savedPassword.split(":");
+  if (version !== "scrypt-v1" || !/^[a-f0-9]{32}$/.test(salt || "") || !/^[a-f0-9]{128}$/.test(savedHash || "")) {
+    return false;
+  }
+  const hash = await promisify(scrypt)(password, salt, 64, {
+    N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024,
+  });
+  return timingSafeEqual(hash, Buffer.from(savedHash, "hex"));
+};
+
+export default router;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/src/index.ts
+폴더: server/src
+전체 경로: C:\test\project01\server\src\index.ts
+------------------------- 코드 시작 -------------------------
+const message: string = "TypeScript 시작";
+
+console.log(message);
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/src/server.js
+폴더: server/src
+전체 경로: C:\test\project01\server\src\server.js
+------------------------- 코드 시작 -------------------------
+const express = require("express");
+const cors = require("cors");
+const mysql = require("mysql2/promise");
+const bcrypt = require("bcrypt");
+const { WebSocketServer } = require("ws");
+
+require("dotenv").config();
+
+const app = express();
+
+
+// ================================
+// 기본 설정
+// ================================
+
+app.use(
+    cors({
+        origin: process.env.FRONT_URL
+    })
+);
+
+app.use(express.json());
+
+
+// ================================
+// GCP Cloud SQL 연결
+// ================================
+
+const db = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT || 3306),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+      ssl: { rejectUnauthorized: false },
+});
+
+
+// ================================
+// DB 연결 테스트
+// ================================
+
+app.get("/db-test", async (req, res) => {
+    try {
+        await db.query("SELECT 1");
+        res.json({
+            message: "DB 연결 성공"
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "DB 연결 실패"
+        });
+    }
+
+});
+
+
+// ================================
+// 회원가입
+// ================================
+
+app.post("/signup", async (req, res) => {
+    const { name,  username, password } = req.body;
+
+    // 입력 확인
+    if (!name || !username || !password) {
+        return res.status(400).json({
+            message: "모든 값을 입력해주세요."
+        });
+    }
+
+
+    try {
+            // 같은 아이디가 있는지 확인
+            const [users] = await db.execute(
+                "SELECT * FROM members WHERE username = ?",  [username]   );
+            if (users.length > 0) {
+                return res.status(400).json({
+                    message: "이미 사용 중인 아이디입니다."
+                });
+            }
+
+            // 비밀번호 암호화
+            const hash = await bcrypt.hash( password,   10 );
+            
+            // 회원정보 저장
+            await db.execute(
+                `INSERT INTO members
+                (name, username, password, provider)
+                VALUES (?, ?, ?, ?)`,
+                [  name,  username,  hash, "local"  ]
+            );
+            res.json({
+                message: "회원가입 성공"
+            });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "회원가입 실패"
+        });
+    }
+});
+
+
+// ================================
+// 로그인
+// ================================
+app.post("/login", async (req, res) => {
+    const {  username,   password} = req.body;
+
+    try {
+        // 아이디 찾기
+        const [users] = await db.execute(
+            "SELECT * FROM members WHERE username = ?",            [username]        );
+
+        if (users.length === 0) {
+            return res.status(400).json({
+                message: "아이디가 없습니다."
+            });
+        }
+
+        const user = users[0];
+
+        // 비밀번호 비교
+        const ok = await bcrypt.compare(password,  user.password   );
+        if (!ok) {
+            return res.status(400).json({
+                message: "비밀번호가 틀렸습니다."
+            });
+        }
+
+
+        res.json({
+            message: "로그인 성공",
+            user: {
+                id: user.id,
+                name: user.name,
+                username: user.username
+            }
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "로그인 실패"
+        });
+    }
+
+});
+
+/* 
+
+    사용자가 네이버로그인 클릭 - > express 서버의  /auth/naver로 이동 -> express  서버에서 네이버 로그인 페이지로 이동
+    -> 사용자가 로그인 + 정보제공 동의 -> 네이버가 callback주소로  express  서버에게  code전달 
+    ->  express 서버가 code를  네이버에게 다시 보냄 (( code는 임시 교환권 ))
+    -> 네이버가 access_token을 발급해 express 서버에게 다시 줌 (  access_token은 해당 사용자 임시  허가증과 같은 개념)
+    즉 이 홍길동 임시 허가증으로 허용된 정보를 주세요
+    -> express 서버가 access_token을 보여주고 사용자 정보를 요청
+    -> 네이버가 이름, 이메일등을 제공
+    - > mysql 기존회원확인 (만약 없으면 회원추가) 
+    -> express 서버 로그인 처리
+    -> 프론트가 로그인된 화면 볼 수 있음
+
+*/
+
+
+// ==================================================
+// 카카오 소셜 로그인 시작
+// ==================================================
+app.get("/auth/kakao", (req, res) => {
+    const url ="https://kauth.kakao.com/oauth/authorize" +
+        `?client_id=${process.env.KAKAO_CLIENT_ID}` +
+        `&redirect_uri=${encodeURIComponent(
+            process.env.KAKAO_REDIRECT_URI
+        )}` + "&response_type=code";
+
+    // 카카오 로그인 화면으로 이동
+    res.redirect(url);
+});
+
+
+// ==================================================
+// 카카오 로그인 완료 후 돌아오는 주소
+// ==================================================
+ // 콜백주소로 code를 받은 상태를 전제하고,
+// 받은 교환권(code))를 네이버에게 주고 토큰 받음(임시허가증)
+app.get( "/auth/kakao/callback",  async (req, res) => {
+        const code = req.query.code;
+        try {
+            // 카카오 Access Token 요청
+            const tokenResponse = await fetch( "https://kauth.kakao.com/oauth/token", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: new URLSearchParams({
+                        grant_type: "authorization_code",
+                        client_id:  process.env.KAKAO_CLIENT_ID,
+                        client_secret:  process.env.KAKAO_CLIENT_SECRET,
+                        redirect_uri: process.env.KAKAO_REDIRECT_URI,
+                        code
+                    })
+                }
+            );
+            const tokenData = await tokenResponse.json();
+
+            // 카카오 회원정보 요청
+            const userResponse = await fetch( "https://kapi.kakao.com/v2/user/me",  {
+                    headers: {
+                        Authorization: `Bearer ${tokenData.access_token}`
+                    }
+                }
+            );
+            const kakaoUser =  await userResponse.json();
+            const socialId = String(kakaoUser.id);
+            const name =  kakaoUser.properties?.nickname || "카카오 사용자";
+
+            // 이미 가입한 카카오 회원인지 확인
+            const [users] = await db.execute(
+                `SELECT * FROM members   WHERE provider = ?  AND social_id = ?`,
+                [  "kakao",  socialId  ]
+            );
+
+
+            // 처음 로그인한 회원
+            if (users.length === 0) {
+                // 회원정보 저장
+                await db.execute(
+                    `INSERT INTO members   (name, provider, social_id)   VALUES (?, ?, ?)`,
+                    [  name,  "kakao",  socialId  ]
+                );
+            }
+            // Next 채팅 화면으로 이동
+            res.redirect(
+                `${process.env.FRONT_URL}/chat?name=${encodeURIComponent(
+                    name
+                )}`
+            );
+        } catch (err) {
+            console.log(err);
+            res.status(500).send(
+                "카카오 로그인 실패"
+            );
+        }
+    }
+);
+
+
+// ==================================================
+// 네이버 소셜 로그인 시작
+// ==================================================
+app.get("/auth/naver", (req, res) => {
+     const state = "next-project";
+    const url ="https://nid.naver.com/oauth2.0/authorize" +
+        "?response_type=code" +
+        `&client_id=${process.env.NAVER_CLIENT_ID}` +
+        `&redirect_uri=${encodeURIComponent(
+            process.env.NAVER_REDIRECT_URI
+        )}` + `&state=${state}`;
+
+    // 네이버 로그인 화면으로 이동
+    res.redirect(url);
+});
+
+
+// ==================================================
+// 네이버 로그인 완료 후 돌아오는 주소
+// ==================================================
+app.get( "/auth/naver/callback",  async (req, res) => {
+        const code = req.query.code;
+        const state = req.query.state;
+        try {
+            // 네이버 Access Token 요청
+            const tokenUrl = "https://nid.naver.com/oauth2.0/token" +
+                "?grant_type=authorization_code" +
+                `&client_id=${process.env.NAVER_CLIENT_ID}` +
+                `&client_secret=${process.env.NAVER_CLIENT_SECRET}` +
+                `&code=${code}` + `&state=${state}`;
+            const tokenResponse = await fetch(tokenUrl);
+            const tokenData =  await tokenResponse.json();
+
+
+            // 네이버 회원정보 요청
+            const userResponse = await fetch( "https://openapi.naver.com/v1/nid/me",
+                {
+                    headers: {
+                        Authorization: `Bearer ${tokenData.access_token}`
+                    }
+                }
+            );
+            const naverData =   await userResponse.json();
+
+
+            const socialId = String( naverData.response.id );
+            const name = naverData.response.nickname || naverData.response.name || "네이버 사용자";
+
+            // 이미 가입한 회원인지 확인
+            const [users] = await db.execute(
+                `SELECT * FROM members    WHERE provider = ?   AND social_id = ?`,
+                    [ "naver", socialId ]
+            );
+
+
+            // 처음 로그인한 회원
+            if (users.length === 0) {
+                // 회원정보 저장
+                await db.execute( `INSERT INTO members (name, provider, social_id) VALUES (?, ?, ?)`,
+                    [  name, "naver", socialId  ]
+                );
+            }
+            // 채팅 화면으로 이동
+            res.redirect(`${process.env.FRONT_URL}/chat?name=${encodeURIComponent( name )}` );
+        } catch (err) {
+            console.log(err);
+            res.status(500).send("네이버 로그인 실패" );
+        }
+    }
+);
+
+
+// ==================================================
+// Express 서버 실행
+// ==================================================
+// server 변수는 웹소켓 연결에 사용됨
+const server = app.listen(   process.env.PORT || 4000,    () => {
+        console.log(            "서버 실행 http://localhost:4000"        );
+    }
+);
+
+// ==================================================
+// WebSocket 실시간 채팅
+// ==================================================
+
+/*  웹소켓 ::: 브라우져와 서버가 연결을 계속 유지하면서 서로 데이터를 주고받는 통신 방식 
+   fatch(http://localhost:4000/login) 의 경우 요청하고 응답하면 끝
+   엡소켓은 연결을 계속 유지 함으로 계속 데이터를 주고 받음
+   next a -> 웹소켓 -> 서버 -> 웹소켓 - next b
+     
+    **broadcast(브로드캐스트)**
+     철수 ── "안녕하세요" ──▶ 서버
+                                                         │
+                 ┌──────────┼──────────┐
+                   ▼                                   ▼                                     ▼
+                   철수                            영희                                 민수
+*/
+const wss = new WebSocketServer({ server});
+wss.on("connection", (socket) => {
+    console.log("채팅 사용자 접속" );
+
+    socket.on("message", (message) => {
+        // 받은 데이터를 문자열로 변환
+        const data =
+            message.toString();
+
+        // 접속한 모든 사용자에게 전송
+        wss.clients.forEach((client) => {
+            if (  client.readyState === 1 ) {
+                client.send(data);
+            }
+        });
+    });
+
+
+    socket.on("close", () => {
+        console.log(
+            "채팅 사용자 종료"
+        );
+    });
+});
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/src/setup-local-auth.js
+폴더: server/src
+전체 경로: C:\test\project01\server\src\setup-local-auth.js
+------------------------- 코드 시작 -------------------------
+// 회원가입에 필요한 비밀번호 저장 칼럼을 DB에 추가합니다.
+import { readFile } from "node:fs/promises";
+import { db } from "./auth.js";
+
+try {
+  const [columns] = await db.execute(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users'
+     AND COLUMN_NAME = 'password_hash'`
+  );
+
+  // 이미 칼럼이 있으면 건너뛰어 같은 명령을 다시 실행해도 안전합니다.
+  if (columns.length > 0) {
+    console.log("password_hash 칼럼이 이미 있습니다. 변경 없이 종료합니다.");
+  } else {
+    const sql = await readFile(new URL("../sql/add-local-auth.sql", import.meta.url), "utf8");
+    await db.query(sql);
+    console.log("회원가입 준비 완료: users에 password_hash 칼럼을 추가했습니다.");
+  }
+} catch (error) {
+  console.error("회원가입 DB 준비 실패:", error.code ?? error.name);
+  process.exitCode = 1;
+} finally {
+  await db.end();
+}
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/tests/local-auth.test.js
+폴더: server/tests
+전체 경로: C:\test\project01\server\tests\local-auth.test.js
+------------------------- 코드 시작 -------------------------
+// 실제 DB 대신 테스트 데이터를 사용해 가입, 로그인, 세션, 소셜 로그인을 검사합니다.
+import assert from "node:assert/strict";
+import { randomBytes, scrypt } from "node:crypto";
+import { promisify } from "node:util";
+import { once } from "node:events";
+import test from "node:test";
+import bcrypt from "bcrypt";
+
+process.env.PORT = "0";
+process.env.NODE_ENV = "test";
+process.env.FRONT_URL = "http://localhost:3000";
+process.env.SESSION_SECRET = randomBytes(32).toString("hex");
+const { httpServer } = await import("../src/server.js");
+const { db } = await import("../src/auth.js");
+if (!httpServer.listening) await once(httpServer, "listening");
+const baseUrl = `http://127.0.0.1:${httpServer.address().port}/auth`;
+const request = globalThis.fetch;
+
+test("bcrypt와 express-session 인증", async (t) => {
+  t.after(async () => {
+    await new Promise((resolve) => httpServer.close(resolve));
+    await db.end();
+  });
+  const post = async (path, body = {}, cookie = "", origin = process.env.FRONT_URL) => {
+    const response = await request(`${baseUrl}/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: cookie, Origin: origin },
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json(), headers: response.headers };
+  };
+  const me = (cookie = "") => request(`${baseUrl}/me?userId=999`, { headers: { Cookie: cookie } });
+  const cookieOf = (response) => response.headers.get("set-cookie").split(";")[0];
+  const signup = { username: "Student_01", password: "example-password-123", email: "Learner@example.com" };
+  let savedHash;
+
+  // 각 검사마다 요청 제한 시간을 새로 시작합니다.
+  let minute = Date.now();
+  const resetTime = (context) => {
+    minute += 60_001;
+    context.mock.method(Date, "now", () => minute);
+  };
+
+  await t.test("회원가입은 bcrypt.hash(password, 10)으로 비밀번호를 저장한다", async (t) => {
+    resetTime(t);
+    t.mock.method(db, "execute", async (sql, values) => {
+      assert.match(sql, /INSERT INTO users/);
+      assert.deepEqual(values.slice(0, 3), ["student_01", "student_01", "learner@example.com"]);
+      savedHash = values[3];
+      assert.equal(bcrypt.getRounds(savedHash), 10);
+      assert.equal(await bcrypt.compare(signup.password, savedHash), true);
+      return [{ insertId: 42 }];
+    });
+    const result = await post("signup", signup);
+    assert.equal(result.status, 201);
+    assert.deepEqual(Object.keys(result.body), ["message"]);
+    assert.equal(result.headers.get("set-cookie"), null);
+  });
+
+  await t.test("잘못된 입력과 72바이트를 넘는 비밀번호는 저장하지 않는다", async (t) => {
+    resetTime(t);
+    const database = t.mock.method(db, "execute", () => { throw new Error("DB를 호출하면 안 됩니다."); });
+    for (const body of [
+      { ...signup, username: ["student"] }, { ...signup, username: "bad id" },
+      { ...signup, password: "short" }, { ...signup, password: " ".repeat(8) },
+      { ...signup, password: "x".repeat(73) }, { ...signup, password: "한".repeat(25) },
+      { ...signup, email: "not-email" }, { ...signup, email: `${"a".repeat(145)}@x.com` },
+    ]) assert.equal((await post("signup", body)).status, 400);
+    assert.equal(database.mock.callCount(), 0);
+  });
+
+  await t.test("중복 아이디와 DB 오류를 안내한다", async (t) => {
+    resetTime(t);
+    const database = t.mock.method(db, "execute", async () => {
+      throw Object.assign(new Error("duplicate"), { code: "ER_DUP_ENTRY" });
+    });
+    assert.equal((await post("signup", signup)).status, 409);
+    database.mock.mockImplementation(async () => { throw new Error("private database details"); });
+    t.mock.method(console, "error", () => {});
+    const result = await post("login", signup);
+    assert.equal(result.status, 500);
+    assert.ok(!JSON.stringify(result.body).includes("private database details"));
+  });
+
+  await t.test("bcrypt 비교 실패와 없는 아이디는 로그인할 수 없다", async (t) => {
+    resetTime(t);
+    const database = t.mock.method(db, "execute", async () => [[{
+      id: 42, provider: "local", nickname: "student_01", password_hash: savedHash,
+    }]]);
+    const wrong = await post("login", { ...signup, password: "wrong-password" });
+    assert.equal(wrong.status, 401);
+    assert.equal(wrong.headers.get("set-cookie"), null);
+    database.mock.mockImplementation(async () => [[]]);
+    assert.deepEqual((await post("login", signup)).body, wrong.body);
+    database.mock.mockImplementation(async () => [[{ password_hash: "broken-hash" }]]);
+    assert.equal((await post("login", signup)).status, 401);
+  });
+
+  await t.test("72바이트 뒤에 다른 글자를 붙인 비밀번호는 거절한다", async (t) => {
+    resetTime(t);
+    const password = "한".repeat(24);
+    const hash = await bcrypt.hash(password, 10);
+    t.mock.method(db, "execute", async () => [[{
+      id: 42, provider: "local", nickname: "student_01", password_hash: hash,
+    }]]);
+    assert.equal((await post("login", { ...signup, password })).status, 200);
+    assert.equal((await post("login", { ...signup, password: password + "a" })).status, 401);
+  });
+
+  await t.test("로그인 세션 분리, 번호 교체, 30분 만료, 로그아웃을 확인한다", async (t) => {
+    resetTime(t);
+    const users = [
+      { id: 42, provider: "local", nickname: "student_01" },
+      { id: 43, provider: "local", nickname: "student_02" },
+    ];
+    t.mock.method(db, "execute", async (sql, values) => {
+      if (sql.includes("password_hash")) {
+        assert.match(sql, /provider = 'local' AND provider_id = \?/);
+        const user = users.find((item) => item.nickname === values[0]);
+        return [user ? [{ ...user, password_hash: savedHash }] : []];
+      }
+      return [users.filter((user) => user.id === values[0])];
+    });
+    const guest = await me();
+    assert.equal(guest.status, 401);
+    assert.equal(guest.headers.get("set-cookie"), null);
+    const a = await post("login", signup);
+    const b = await post("login", { ...signup, username: "student_02" });
+    assert.equal(a.status, 200);
+    assert.deepEqual(a.body.user, users[0]);
+    assert.ok(!JSON.stringify(a.body).includes(savedHash));
+    const cookieA = cookieOf(a);
+    const cookieB = cookieOf(b);
+    assert.notEqual(cookieA, cookieB);
+    assert.match(a.headers.get("set-cookie"), /HttpOnly/);
+    assert.match(a.headers.get("set-cookie"), /SameSite=Lax/);
+    const expires = /Expires=([^;]+)/.exec(a.headers.get("set-cookie"))[1];
+    assert.ok(Math.abs(Date.parse(expires) - Date.now() - 30 * 60 * 1000) < 1000);
+    const profile = await me(cookieA);
+    assert.equal(profile.headers.get("cache-control"), "no-store");
+    assert.deepEqual((await profile.json()).user, users[0]);
+    const renewed = await post("login", signup, cookieA);
+    const renewedCookie = cookieOf(renewed);
+    assert.notEqual(renewedCookie, cookieA);
+    assert.equal((await me(cookieA)).status, 401);
+    assert.equal((await post("logout", {}, renewedCookie, "https://other.example")).status, 403);
+    const logout = await post("logout", {}, renewedCookie);
+    assert.equal(logout.status, 200);
+    assert.match(logout.headers.get("set-cookie"), /Expires=Thu, 01 Jan 1970/);
+    assert.equal((await me(renewedCookie)).status, 401);
+    assert.equal((await me(cookieB)).status, 200);
+    minute += 31 * 60 * 1000;
+    assert.equal((await me(cookieB)).status, 401);
+  });
+
+  await t.test("조회는 시간을 늘리지 않고 명시적인 연장만 30분을 추가한다", async (t) => {
+    resetTime(t);
+    t.mock.method(db, "execute", async () => [[{
+      id: 42, provider: "local", nickname: "student_01", password_hash: savedHash,
+    }]]);
+    const login = await post("login", signup);
+    const cookie = cookieOf(login);
+    const firstExpiry = login.body.expiresAt;
+    minute += 29 * 60 * 1000;
+    assert.equal((await (await me(cookie)).json()).expiresAt, firstExpiry);
+    assert.equal((await post("extend", {}, cookie, "https://other.example")).status, 403);
+    const extended = await post("extend", {}, cookie);
+    assert.equal(extended.status, 200);
+    assert.equal(extended.body.expiresAt, Date.now() + 30 * 60 * 1000);
+    assert.ok(extended.body.expiresAt > firstExpiry);
+    minute += 2 * 60 * 1000;
+    assert.equal((await me(cookie)).status, 200);
+    minute += 29 * 60 * 1000;
+    assert.equal((await post("extend", {}, cookie)).status, 401);
+    assert.equal((await me(cookie)).status, 401);
+  });
+
+  await t.test("예전 비밀번호는 로그인 성공 후 bcrypt로 바꾼다", async (t) => {
+    resetTime(t);
+    const salt = randomBytes(16).toString("hex");
+    const hash = await promisify(scrypt)(signup.password, salt, 64, {
+      N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024,
+    });
+    let stored = `scrypt-v1:${salt}:${hash.toString("hex")}`;
+    let updates = 0;
+    t.mock.method(db, "execute", async (sql, values) => {
+      if (sql.startsWith("UPDATE")) {
+        stored = values[0]; updates++;
+        assert.equal(values[1], 42);
+        return [{ affectedRows: 1 }];
+      }
+      return [[{ id: 42, provider: "local", nickname: "student_01", password_hash: stored }]];
+    });
+    assert.equal((await post("login", { ...signup, password: "wrong-password" })).status, 401);
+    assert.equal(updates, 0);
+    assert.equal((await post("login", signup)).status, 200);
+    assert.equal(await bcrypt.compare(signup.password, stored), true);
+    assert.equal(updates, 1);
+    assert.equal((await post("login", signup)).status, 200);
+    assert.equal(updates, 1);
+  });
+
+  await t.test("72바이트보다 긴 기존 비밀번호는 잘라서 바꾸지 않는다", async (t) => {
+    resetTime(t);
+    const password = "x".repeat(73);
+    const salt = randomBytes(16).toString("hex");
+    const hash = await promisify(scrypt)(password, salt, 64, {
+      N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024,
+    });
+    t.mock.method(db, "execute", async (sql) => {
+      assert.ok(!sql.startsWith("UPDATE"));
+      return [[{ id: 42, provider: "local", nickname: "student_01", password_hash: `scrypt-v1:${salt}:${hash.toString("hex")}` }]];
+    });
+    assert.equal((await post("login", { ...signup, password })).status, 200);
+    assert.equal((await post("login", { ...signup, password: "x".repeat(72) + "y" })).status, 401);
+  });
+
+  for (const provider of ["kakao", "naver"]) {
+    await t.test(`${provider}: 확인 번호 검사와 로그인 후 세션 저장`, async (t) => {
+      const user = { id: 50, provider, nickname: "social_student" };
+      t.mock.method(db, "execute", async (sql) => sql.includes("INSERT") ? [{ affectedRows: 1 }] : [[user]]);
+      let externalCalls = 0;
+      t.mock.method(globalThis, "fetch", async (url) => {
+        externalCalls++;
+        if (String(url).includes("token")) return Response.json({ access_token: "test-access-token" });
+        return Response.json(provider === "kakao"
+          ? { id: 123, kakao_account: { profile: { nickname: user.nickname } } }
+          : { response: { id: "123", nickname: user.nickname } });
+      });
+      const start = await request(`${baseUrl}/${provider}`, { redirect: "manual" });
+      const state = new URL(start.headers.get("location")).searchParams.get("state");
+      const cookie = cookieOf(start);
+      const callback = (stateValue, sentCookie) => request(
+        `${baseUrl}/${provider}/callback?code=test-code&state=${stateValue}`,
+        { headers: { Cookie: sentCookie }, redirect: "manual" }
+      );
+      assert.equal((await callback(state, "")).status, 400);
+      assert.equal(externalCalls, 0);
+      const success = await callback(state, cookie);
+      assert.equal(success.status, 302);
+      assert.equal(success.headers.get("location"), "http://localhost:3000/login/success");
+      assert.deepEqual((await (await me(cookieOf(success))).json()).user, user);
+      assert.equal((await callback(state, cookie)).status, 400);
+      const second = await request(`${baseUrl}/${provider}`, { redirect: "manual" });
+      assert.equal((await callback("forged", cookieOf(second))).status, 400);
+      const expired = await request(`${baseUrl}/${provider}`, { redirect: "manual" });
+      const expiredState = new URL(expired.headers.get("location")).searchParams.get("state");
+      const now = Date.now();
+      t.mock.method(Date, "now", () => now + 11 * 60 * 1000);
+      assert.equal((await callback(expiredState, cookieOf(expired))).status, 400);
+    });
+  }
+
+  await t.test("반복 로그인 요청은 제한한다", async (t) => {
+    resetTime(t);
+    for (let i = 0; i < 15; i++) assert.equal((await post("login")).status, 400);
+    const result = await post("login");
+    assert.equal(result.status, 429);
+    assert.ok(Number(result.headers.get("retry-after")) > 0);
+  });
+});
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/tests/local-auth-db.test.js
+폴더: server/tests
+전체 경로: C:\test\project01\server\tests\local-auth-db.test.js
+------------------------- 코드 시작 -------------------------
+// 실제 DB에서 가입·로그인을 검사하고 테스트 데이터는 마지막에 취소합니다.
+import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
+import { once } from "node:events";
+import test from "node:test";
+import bcrypt from "bcrypt";
+import { db } from "../src/auth.js";
+
+test("실제 DB: 회원가입, 중복 거절, 로그인, 비밀번호 불일치", async (t) => {
+  const connection = await db.getConnection();
+  let server;
+  t.after(async () => {
+    try {
+      if (server) await new Promise((resolve) => server.close(resolve));
+      await connection.rollback();
+    } finally {
+      connection.release();
+      await db.end();
+    }
+  });
+  // 테스트 중 저장한 데이터는 마지막에 rollback으로 취소합니다.
+  await connection.beginTransaction();
+
+  t.mock.method(db, "execute", (sql, values) => connection.execute(sql, values));
+
+  process.env.PORT = "0";
+  const { httpServer } = await import("../src/server.js");
+  server = httpServer;
+  if (!server.listening) await once(server, "listening");
+  const baseUrl = `http://127.0.0.1:${server.address().port}/auth`;
+  const username = `test_${randomBytes(8).toString("hex")}`;
+  const password = randomBytes(20).toString("hex");
+
+  const post = async (path, body) => {
+    const response = await fetch(`${baseUrl}/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: response.status, body: await response.json(), headers: response.headers };
+  };
+
+  assert.equal((await post("signup", { username, password, email: "test@example.invalid" })).status, 201);
+  const [rows] = await connection.execute(
+    "SELECT id, password_hash FROM users WHERE provider = 'local' AND provider_id = ?", [username]
+  );
+  assert.equal(rows.length, 1);
+  assert.notEqual(rows[0].password_hash, password);
+  assert.equal(await bcrypt.compare(password, rows[0].password_hash), true);
+
+  assert.equal((await post("signup", { username, password, email: "test@example.invalid" })).status, 409);
+  const login = await post("login", { username: username.toUpperCase(), password });
+  assert.equal(login.status, 200);
+  assert.deepEqual(login.body.user, { id: rows[0].id, provider: "local", nickname: username });
+
+  const cookie = login.headers.get("set-cookie").split(";")[0];
+  const me = await fetch(`${baseUrl}/me`, { headers: { Cookie: cookie } });
+  assert.equal(me.status, 200);
+  assert.deepEqual((await me.json()).user, login.body.user);
+  assert.equal((await fetch(`${baseUrl}/me`)).status, 401);
+
+  const logout = await fetch(`${baseUrl}/logout`, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: process.env.FRONT_URL },
+  });
+  assert.equal(logout.status, 200);
+  assert.match(logout.headers.get("set-cookie"), /Expires=Thu, 01 Jan 1970/);
+  const afterLogout = await fetch(`${baseUrl}/me`, { headers: { Cookie: cookie } });
+  assert.equal(afterLogout.status, 401);
+  assert.equal((await post("login", { username, password: "wrong-password-123" })).status, 401);
+
+  await connection.rollback();
+  const [remaining] = await connection.execute(
+    "SELECT id FROM users WHERE provider = 'local' AND provider_id = ?", [username]
+  );
+  assert.equal(remaining.length, 0);
+});
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: server/tsconfig.json
+폴더: server
+전체 경로: C:\test\project01\server\tsconfig.json
+------------------------- 코드 시작 -------------------------
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "CommonJS",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  }
+}
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/chat/page.tsx
+폴더: src/app/(route)/chat
+전체 경로: C:\test\project01\src\app\(route)\chat\page.tsx
+------------------------- 코드 시작 -------------------------
+// 로그인한 사용자 이름으로 실시간 채팅 메시지를 주고받습니다.
+"use client";
+
+import {  useEffect,  useRef,  useState} from "react";
+import {  useSearchParams } from "next/navigation";
+import Cube from "@/app/components/Cube";
+import styles from "./page.module.scss";
+
+
+type ChatMessage = {  name: string;
+    message: string;
+};
+
+
+const ChatPage = () => {
+  const searchParams =    useSearchParams();
+  const socketRef =  useRef<WebSocket | null>( null );
+  // WebSocket는 브라우져 기본기능이라 임포트 하지 않아도 됨.
+  // 실제 웹소켓 연결을 위한 임의의 변수 :::: 웹소켓 연결을 위한 보관함
+  // 연결되면 const socket = new WebSocket("ws://localhost:4000");
+  const [name, setName] = useState("");
+  const [message, setMessage] =  useState("");
+  const [messages, setMessages] =    useState<ChatMessage[]>([]);
+
+
+  // ==============================
+  // 로그인 사용자 이름 가져오기
+  // ==============================
+
+  useEffect(() => {
+    // 소셜 로그인 이름
+    const socialName =  searchParams.get("name");
+    if (socialName) {
+      setName(socialName);
+      localStorage.setItem( "name",    socialName  );
+      window.dispatchEvent(new Event("login-change"));
+      return;
+    }
+
+    // 일반 로그인 이름
+    const savedName = localStorage.getItem( "name"  );
+    if (savedName) {
+      setName(savedName);
+    }
+  }, [searchParams]);
+
+
+  // ==============================
+  // WebSocket 서버 연결
+  // ==============================
+
+  useEffect(() => {
+    // 이미 존재하는(( express에서 만들어진 )) WebSocket 서버에 접속
+    const socket = new WebSocket(   process.env.NEXT_PUBLIC_WS_URL ||     "ws://localhost:4000"   );
+    socketRef.current =  socket;
+
+    // WebSocket 연결 성공
+    socket.onopen = () => {
+      console.log(
+        "채팅 서버 연결"
+      );
+    };
+
+
+    // ==============================
+    // 실시간 메시지 받기
+    // ==============================
+
+    socket.onmessage = ( e ) => {
+      const data: ChatMessage = JSON.parse(e.data );
+      setMessages(  (prev) => [  ...prev,  data  ]      );
+    };
+
+
+    // WebSocket 연결 종료
+    socket.onclose = () => {
+      console.log(
+        "채팅 서버 연결 종료"
+      );
+    };
+
+    return () => {
+      socket.close();
+    };
+
+  }, []);
+
+
+  // ==============================
+  // 실시간 메시지 보내기
+  // ==============================
+
+  const sendMessage = () => {
+    if (!name.trim()) {
+      return;
+    }
+    if (!message.trim()) {
+      return;
+    }
+    if (   socketRef.current?.readyState !==   WebSocket.OPEN    ) {
+        return;
+    }
+    const data: ChatMessage = {
+      name,
+      message
+    };
+    socketRef.current.send(
+      JSON.stringify(data)
+    );
+    setMessage("");
+  };
+
+
+  return (
+    <main className={styles.main}>
+      <div className={styles.title}>
+        <p>          WEBSOCKET CHAT        </p>
+        <h1>          실시간 채팅        </h1>
+      </div>
+
+
+      {/* Three.js 정육면체 */}
+      {/* GSAP 회전 구현 */}
+
+      <Cube />
+
+
+      <section className={styles.chatBox}>
+          <div className={styles.user}>
+            접속 사용자 : <strong> {name || "로그인 필요"} </strong>
+          </div>
+
+        {/* 실시간 채팅 메시지 */}
+        <div className={styles.messages}>
+          {
+                 messages.map( (item, index) => (
+                      <div  key={index}  className={  item.name === name ? styles.myMessage : styles.otherMessage   }    >
+                        <strong> {item.name} </strong>
+                        <p> {item.message} </p>
+                      </div>
+                 ))
+                 
+          }
+
+        </div>
+
+
+        {/* 메시지 입력 */}
+
+        <div className={styles.inputBox}>
+
+          <input
+            type="text"
+            value={message}
+            placeholder="메시지를 입력하세요."
+            onChange={(e) =>
+              setMessage(
+                e.target.value
+              )
+            }
+            onKeyDown={(e) => {
+
+              if (
+                e.key === "Enter"
+              ) {
+
+                sendMessage();
+
+              }
+
+            }}
+          />
+
+
+          <button
+            onClick={sendMessage}
+          >
+            전송
+          </button>
+
+        </div>
+
+      </section>
+
+    </main>
+
+  );
+
+};
+
+export default ChatPage;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/login/LocalAuthForm.tsx
+폴더: src/app/(route)/login
+전체 경로: C:\test\project01\src\app\(route)\login\LocalAuthForm.tsx
+------------------------- 코드 시작 -------------------------
+// 아이디와 비밀번호를 입력받아 서버에 로그인 또는 회원가입을 요청합니다.
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import type { AuthResponse } from "@/types/user";
+import styles from "./page.module.scss";
+
+// 회원가입 페이지는 isSignup을 true로 전달합니다.
+type Props = {
+  isSignup?: boolean;
+};
+
+const LocalAuthForm = ({ isSignup = false }: Props) => {
+  const router = useRouter();
+
+  const [signupComplete, setSignupComplete] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    // 폼을 제출할 때 페이지가 새로고침되지 않게 합니다.
+    event.preventDefault();
+    if (loading) return;
+    setError("");
+    setNotice("");
+
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (!apiUrl) {
+      setError("로그인 서버 주소가 설정되지 않았습니다.");
+      return;
+    }
+
+    if (isSignup && new TextEncoder().encode(password).length > 72) {
+      setError("비밀번호는 72바이트 이내로 입력해주세요. 영문·숫자는 최대 72자, 한글은 보통 최대 24자입니다.");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const response = await fetch(`${apiUrl}/auth/${isSignup ? "signup" : "login"}`, {
+        method: "POST",
+
+        // 로그인 쿠키를 서버와 주고받습니다.
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isSignup ? { username, password, email } : { username, password }),
+      });
+      const data: AuthResponse = await response.json();
+      if (!response.ok) {
+        setError(data.message || "요청을 처리하지 못했습니다.");
+        return;
+      }
+
+      // 가입에 성공하면 비밀번호를 비우고 완료 안내를 보여 줍니다.
+      if (isSignup) {
+        setSignupComplete(true);
+        setPassword("");
+        setNotice(data.message);
+        return;
+      }
+
+      const user = data.user;
+      if (!user || user.provider !== "local" || !Number.isInteger(user.id) || typeof user.nickname !== "string") {
+        setError("로그인 응답을 확인할 수 없습니다.");
+        return;
+      }
+
+      // 이전 방식의 사용자 정보를 지우고, 로그인 확인은 서버 쿠키로 처리합니다.
+      localStorage.removeItem("loginUser");
+      router.replace("/chat");
+    } catch {
+      setError("로그인 서버와 통신하지 못했습니다. 잠시 후 다시 시도해주세요.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (signupComplete) {
+    return (
+      <div className={styles.localAuth}>
+        <p role="status" className={styles.notice}>{notice}</p>
+        <Link href="/login" className={styles.toggle}>로그인하러 가기</Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.localAuth}>
+      {!isSignup && <h2>아이디 로그인</h2>}
+
+      <form onSubmit={handleSubmit} aria-busy={loading}>
+        <fieldset disabled={loading} className={styles.fields}>
+          <label htmlFor="username">아이디</label>
+          <input id="username" name="username" autoComplete="username"
+            value={username} onChange={(event) => setUsername(event.target.value)}
+            required minLength={4} maxLength={30} pattern="[A-Za-z0-9_]{4,30}"
+            aria-describedby="username-help" />
+          <p id="username-help" className={styles.help}>영문, 숫자, 밑줄(_) 4~30자 · 대소문자 구분 없음</p>
+
+          <label htmlFor="password">비밀번호</label>
+          <input id="password" name="password" type="password"
+            autoComplete={isSignup ? "new-password" : "current-password"}
+            value={password} onChange={(event) => setPassword(event.target.value)}
+            required minLength={8} maxLength={isSignup ? 72 : 128} aria-describedby="password-help" />
+          <p id="password-help" className={styles.help}>
+            {isSignup ? "8자 이상 · 영문·숫자 최대 72자, 한글은 보통 최대 24자" : "가입할 때 사용한 비밀번호를 입력하세요."}
+          </p>
+
+          {isSignup && (
+            <>
+              <label htmlFor="email">이메일</label>
+              <input id="email" name="email" type="email" autoComplete="email"
+                value={email} onChange={(event) => setEmail(event.target.value)}
+                required maxLength={150} />
+            </>
+          )}
+          <button type="submit" className={styles.submit}>
+            {loading ? "처리 중..." : isSignup ? "회원가입" : "로그인"}
+          </button>
+        </fieldset>
+      </form>
+      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {notice && <p role="status" className={styles.notice}>{notice}</p>}
+
+      {!loading && (
+        <Link href={isSignup ? "/login" : "/signup"} className={styles.toggle}>
+          {isSignup ? "이미 계정이 있나요? 로그인" : "계정이 없나요? 회원가입"}
+        </Link>
+      )}
+    </div>
+  );
+};
+
+export default LocalAuthForm;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/login/page.tsx
+폴더: src/app/(route)/login
+전체 경로: C:\test\project01\src\app\(route)\login\page.tsx
+------------------------- 코드 시작 -------------------------
+// 일반 로그인과 소셜 로그인으로 채팅에 사용할 사용자 이름을 가져옵니다.
+"use client";
+
+import {  useState} from "react";
+import {  useRouter} from "next/navigation";
+import type { LoginResponse } from "@/types/auth";
+import styles from "./page.module.scss";
+
+const LoginPage = () => {
+  const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] =  useState("");
+  const [message, setMessage] =  useState("");
+  const apiUrl = process.env.NEXT_PUBLIC_SERVER_URL || process.env.NEXT_PUBLIC_API_URL;
+
+
+  // ==============================
+  // 일반 로그인
+  // ==============================
+  const handleLogin = async () => {
+    if (!apiUrl) return setMessage("로그인 서버 주소가 설정되지 않았습니다.");
+    try {
+      const response = await fetch(`${apiUrl}/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username,
+            password
+          })
+        }
+      );
+
+      const data: LoginResponse = await response.json();
+      if (!response.ok) {
+        setMessage(  data.message     );
+        return;
+      }
+      if (data.user) {
+        // 채팅 화면에서 로그인한 사용자 이름을 읽습니다.
+        localStorage.setItem("name", data.user.name);
+        window.dispatchEvent(new Event("login-change"));
+      }
+      // 로그인 성공 후 채팅 이동
+      router.push("/chat");
+    } catch {
+      setMessage(
+        "서버에 연결할 수 없습니다."
+      );
+    }
+  };
+
+
+  // ==============================
+  // 카카오 소셜 로그인
+  // ==============================
+  const handleKakao = () => {
+    if (!apiUrl) return setMessage("로그인 서버 주소가 설정되지 않았습니다.");
+    window.location.assign(new URL(`${apiUrl}/auth/kakao`).href);
+  };
+
+  // ==============================
+  // 네이버 소셜 로그인
+  // ==============================
+  const handleNaver = () => {
+    if (!apiUrl) return setMessage("로그인 서버 주소가 설정되지 않았습니다.");
+    window.location.assign(new URL(`${apiUrl}/auth/naver`).href);
+  };
+
+  return (
+    <main className={styles.main}>
+
+      <h1>
+        로그인
+      </h1>
+
+
+      <div className={styles.form}>
+
+        <input
+          type="text"
+          placeholder="아이디"
+          value={username}
+          onChange={(e) =>
+            setUsername(
+              e.target.value
+            )
+          }
+        />
+
+
+        <input
+          type="password"
+          placeholder="비밀번호"
+          value={password}
+          onChange={(e) =>
+            setPassword(
+              e.target.value
+            )
+          }
+        />
+
+
+        {/* 일반 로그인 */}
+        <button
+          onClick={handleLogin}
+        >
+          로그인
+        </button>
+
+
+        <div className={styles.social}>
+
+          {/* 카카오 소셜 로그인 */}
+          <button
+            onClick={handleKakao}
+          >
+            카카오 로그인
+          </button>
+
+
+          {/* 네이버 소셜 로그인 */}
+          <button
+            onClick={handleNaver}
+          >
+            네이버 로그인
+          </button>
+
+        </div>
+
+
+        {message && (
+          <p>
+            {message}
+          </p>
+        )}
+
+      </div>
+
+    </main>
+
+  );
+
+};
+
+export default LoginPage;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/login/success/page.tsx
+폴더: src/app/(route)/login/success
+전체 경로: C:\test\project01\src\app\(route)\login\success\page.tsx
+------------------------- 코드 시작 -------------------------
+// 소셜 로그인이 끝나면 로그인 상태를 확인할 채팅 화면으로 이동합니다.
+import { redirect } from "next/navigation";
+
+const LoginSuccessPage = () => {
+  redirect("/chat");
+};
+
+export default LoginSuccessPage;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/signup/page.tsx
+폴더: src/app/(route)/signup
+전체 경로: C:\test\project01\src\app\(route)\signup\page.tsx
+------------------------- 코드 시작 -------------------------
+"use client";
+
+import {
+  useState
+} from "react";
+
+import styles from "./page.module.scss";
+
+
+const SignupPage = () => {
+
+  const [name, setName] =
+    useState("");
+
+  const [username, setUsername] =
+    useState("");
+
+  const [password, setPassword] =
+    useState("");
+
+  const [message, setMessage] =
+    useState("");
+
+
+  // ==============================
+  // 회원가입
+  // ==============================
+
+  const handleSignup = async () => {
+
+    if (
+      !name ||
+      !username ||
+      !password
+    ) {
+
+      setMessage(
+        "모든 값을 입력해주세요."
+      );
+
+      return;
+    }
+
+
+    try {
+
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_SERVER_URL}/signup`,
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type":
+              "application/json"
+          },
+
+          body: JSON.stringify({
+            name,
+            username,
+            password
+          })
+        }
+      );
+
+
+      const data =  await response.json();
+
+
+      setMessage(
+        data.message
+      );
+
+
+      if (response.ok) {
+
+        setName("");
+        setUsername("");
+        setPassword("");
+
+      }
+
+
+    } catch {
+
+      setMessage(
+        "서버에 연결할 수 없습니다."
+      );
+
+    }
+
+  };
+
+
+  return (
+
+    <main className={styles.main}>
+
+      <h1>
+        회원가입
+      </h1>
+
+
+      <div className={styles.form}>
+
+        <input
+          type="text"
+          placeholder="닉네임"
+          value={name}
+          onChange={(e) =>
+            setName(e.target.value)
+          }
+        />
+
+
+        <input
+          type="text"
+          placeholder="아이디"
+          value={username}
+          onChange={(e) =>
+            setUsername(
+              e.target.value
+            )
+          }
+        />
+
+
+        <input
+          type="password"
+          placeholder="비밀번호"
+          value={password}
+          onChange={(e) =>
+            setPassword(
+              e.target.value
+            )
+          }
+        />
+
+
+        <button
+          onClick={handleSignup}
+        >
+          회원가입
+        </button>
+
+
+        {message && (
+          <p>
+            {message}
+          </p>
+        )}
+
+      </div>
+
+    </main>
+
+  );
+
+};
+
+export default SignupPage;
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/study/page.tsx
+폴더: src/app/(route)/study
+전체 경로: C:\test\project01\src\app\(route)\study\page.tsx
+------------------------- 코드 시작 -------------------------
+// 설명·문제·힌트 중 하나를 선택해 AI에게 React 질문을 보내는 화면입니다.
+"use client";
+
+import { useState } from "react";
+import { studyData } from "@/data/studyData";
+import type { AiResponse, StudyMode } from "@/types/study";
+import styles from "./page.module.scss";
+
+const StudyPage = () => {
+  const [mode, setMode] = useState<StudyMode>("explain");
+
+  const [message, setMessage] = useState("");
+
+  const [answer, setAnswer] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async () => {
+    if (!message.trim()) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setAnswer("");
+
+      // 선택한 학습 방법과 질문을 서버에 보내 답변을 받습니다.
+      const response = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", },
+        body: JSON.stringify({
+          message,
+          mode,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("AI 요청 실패");
+      }
+
+      const data: AiResponse = await response.json();
+      setAnswer(data.answer);
+
+    } catch {
+      setAnswer("AI 답변을 가져오지 못했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className={styles.main}>
+      <div className={styles.title}>
+        <p>OPENAI API</p>
+        <h1>
+          React AI 학습
+        </h1>
+
+        <span>
+          학습 방식을 선택하고
+          질문을 입력하세요.
+        </span>
+      </div>
+
+      <section className={styles.studyBox}>
+        <h2>
+          학습 방법
+        </h2>
+
+        <div className={styles.modeList}>
+          {studyData.map((item) => (
+            <button
+              key={item.id}
+              className={
+                mode === item.mode
+                  ? styles.active
+                  : ""
+              }
+              onClick={() =>
+                setMode(item.mode)
+              }
+            >
+              <strong>
+                {item.title}
+              </strong>
+
+              <span>
+                {item.description}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.inputBox}>
+          <label htmlFor="message">
+            질문
+          </label>
+
+          <textarea
+            id="message"
+            value={message}
+            placeholder="예: useState를 쉽게 설명해줘"
+            onChange={(e) =>
+              setMessage(e.target.value)
+            }
+          />
+
+          <button
+            onClick={handleSubmit}
+            disabled={loading}
+          >
+            {loading ? "답변 생성 중..." : "질문하기"}
+          </button>
+        </div>
+      </section>
+
+      {answer && (
+        <section className={styles.answerBox}>
+          <h2>
+            AI 답변
+          </h2>
+
+          <p>
+            {answer}
+          </p>
+        </section>
+      )}
+    </main>
+  );
+};
+
+export default StudyPage;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/(route)/weather/page.tsx
+폴더: src/app/(route)/weather
+전체 경로: C:\test\project01\src\app\(route)\weather\page.tsx
+------------------------- 코드 시작 -------------------------
+// 입력한 도시의 날씨를 불러와 온도·습도·풍속을 보여 줍니다.
+"use client";
+
+import { useState } from "react";
+import type { WeatherData } from "@/types/weather";
+import styles from "./page.module.scss";
+
+const WeatherPage = () => {
+  const [city, setCity] =
+    useState("Seoul");
+
+  const [weather, setWeather] =
+    useState<WeatherData | null>(null);
+
+  const [loading, setLoading] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const handleWeather = async () => {
+    if (!city.trim()) {
+      return;
+    }
+
+    try {
+      setLoading(true);
+      setError("");
+      setWeather(null);
+
+      // 도시 이름을 서버에 보내 현재 날씨를 받습니다.
+      const response = await fetch(
+        `/api/weather?city=${encodeURIComponent(city)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("날씨 요청 실패");
+      }
+
+      const data: WeatherData = await response.json();
+
+      setWeather(data);
+    } catch {
+      setError("날씨 정보를 가져오지 못했습니다.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className={styles.main}>
+      <div className={styles.title}>
+        <p>
+          OPEN WEATHER API
+        </p>
+
+        <h1>
+          현재 날씨
+        </h1>
+
+        <span>
+          도시 이름을 입력하세요.
+        </span>
+      </div>
+
+      <section className={styles.searchBox}>
+        <input
+          type="text"
+          value={city}
+          placeholder="Seoul"
+          onChange={(e) =>
+            setCity(e.target.value)
+          }
+        />
+
+        <button
+          onClick={handleWeather}
+          disabled={loading}
+        >
+          {loading
+            ? "검색 중..."
+            : "날씨 검색"}
+        </button>
+      </section>
+
+      {error && (
+        <p className={styles.error}>
+          {error}
+        </p>
+      )}
+
+      {weather && (
+        <section className={styles.weatherBox}>
+          <h2>
+            {weather.name}
+          </h2>
+
+          <p className={styles.description}>
+            {
+              weather.weather[0]
+                .description
+            }
+          </p>
+
+          <div className={styles.temp}>
+            {Math.round(weather.main.temp)}
+            ℃
+          </div>
+
+          <div className={styles.infoList}>
+            <div>
+              <span>
+                습도
+              </span>
+
+              <strong>
+                {weather.main.humidity}
+                %
+              </strong>
+            </div>
+
+            <div>
+              <span>
+                풍속
+              </span>
+
+              <strong>
+                {weather.wind.speed}
+                m/s
+              </strong>
+            </div>
+
+            <div>
+              <span>
+                날씨
+              </span>
+
+              <strong>
+                {
+                  weather.weather[0]
+                    .main
+                }
+              </strong>
+            </div>
+          </div>
+        </section>
+      )}
+    </main>
+  );
+};
+
+export default WeatherPage;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/api/ai/route.ts
+폴더: src/app/api/ai
+전체 경로: C:\test\project01\src\app\api\ai\route.ts
+------------------------- 코드 시작 -------------------------
+// 서버에서 AI에게 React 학습 질문을 보내고 답변을 돌려줍니다.
+import OpenAI from "openai";
+import type { AiRequest, StudyMode } from "@/types/study";
+
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
+
+// 선택한 학습 방법에 맞춰 AI에게 줄 설명 방식을 정합니다.
+const getInstruction = (mode: StudyMode) => {
+  if (mode === "explain") {
+    return `
+너는 React 초보자를 가르치는 선생님이야.
+사용자의 질문을 아주 쉽게 설명해줘.
+가능하면 간단한 코드 예제도 보여줘.
+`;
+  }
+
+  if (mode === "quiz") {
+    return `
+너는 React 초보자를 가르치는 선생님이야.
+사용자가 입력한 주제와 관련된
+아주 쉬운 문제 1개를 만들어줘.
+정답은 바로 알려주지 마.
+`;
+  }
+
+  return `
+너는 React 초보자를 가르치는 선생님이야.
+정답을 직접 알려주지 말고 
+문제를 해결할 수 있는 힌트만 제공해줘.
+`;
+};
+
+export const POST = async (request: Request) => {
+  try {
+    const body: AiRequest = await request.json();
+
+    const { message, mode, } = body;
+
+    if (!message?.trim()) {
+      return Response.json({ message: "질문을 입력해주세요.", }, { status: 400, });
+    }
+
+    const response = await openai.responses.create({
+      model: "gpt-5-mini",
+      instructions: getInstruction(mode),
+      input: message,
+    });
+
+    return Response.json({
+      answer: response.output_text,
+    });
+  } catch {
+    return Response.json(
+      {
+        message: "AI 요청 중 오류가 발생했습니다.",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+};
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/api/weather/route.ts
+폴더: src/app/api/weather
+전체 경로: C:\test\project01\src\app\api\weather\route.ts
+------------------------- 코드 시작 -------------------------
+// 서버에서 날씨 API를 호출해 도시의 현재 날씨를 돌려줍니다.
+export const GET = async (
+  request: Request
+) => {
+  try {
+    const {
+      searchParams,
+    } = new URL(request.url);
+
+    const city = searchParams.get("city");
+
+    if (!city) {
+      return Response.json(
+        {
+          message:
+            "도시를 입력해주세요.",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    // 비밀 키는 브라우저로 보내지 않고 서버에서만 사용합니다.
+    const apiKey = process.env.OPENWEATHER_API_KEY;
+
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}&units=metric&lang=kr`
+    );
+
+    if (!response.ok) {
+      return Response.json(
+        {
+          message:
+            "날씨 정보를 찾을 수 없습니다.",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
+    const data = await response.json();
+    return Response.json(data);
+  } catch {
+    return Response.json(
+      {
+        message:
+          "날씨 요청 중 오류가 발생했습니다.",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+};
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/components/Cube.tsx
+폴더: src/app/components
+전체 경로: C:\test\project01\src\app\components\Cube.tsx
+------------------------- 코드 시작 -------------------------
+"use client";
+
+import {
+  useEffect,
+  useRef
+} from "react";
+
+import * as THREE from "three";
+
+import gsap from "gsap";
+
+import styles from "./Cube.module.scss";
+
+
+const Cube = () => {
+
+  const boxRef = useRef<HTMLDivElement>(null);
+
+
+  useEffect(() => {
+    if (!boxRef.current) {
+      return;
+    }
+
+
+    // ==============================
+    // Three.js 장면 만들기
+    // ==============================
+    const scene = new THREE.Scene(); // 3d 공간 만들기
+
+
+    // ==============================
+    // Three.js 카메라 보는 시점 만들기
+    // ==============================
+    const camera = new THREE.PerspectiveCamera( //카메라 보는 시점 만들기
+        75, // 얼마나 넓게 볼 것인가
+        300 / 200, // 화면의 가로 비율, 세로 비율
+        0.1, // 여기보다 가까운 곳은 안보임
+        1000 // 여기보다 먼 곳도 안보임
+      );
+
+
+    camera.position.z = 4; 
+    // 카메라를 z축으로 4만큼 이동시킨다 각도는 gsap가 변형하므로 사각형만 보이는 시점이다
+
+
+    // ==============================
+    // Three.js 화면 만들기
+    // ==============================
+    
+    //랜더 선언
+    const renderer = new THREE.WebGLRenderer({ // 브라우져가 볼 수 있게 화면으로 그려주는 역활
+        antialias: true, // 물체의 테두리를 부드럽게
+        alpha: true // 배경을 투명하게 사용가능
+      });
+
+    // 랜더가 그릴 화면 크기
+    renderer.setSize(
+      300,
+      200
+    );
+
+    // 설정된 랜더로 div안에 넣기
+    boxRef.current.appendChild(
+      renderer.domElement 
+      // 렌더는 <canvas>라는 화면을 만들어 사용한다.
+      // three.js가 만든 canvas화면을 이 div 안에 넣어
+    );
+
+
+    // ==============================
+    // Three.js 정육면체 구현
+    // ==============================
+
+    const geometry = new THREE.BoxGeometry( // 박스 형태의 3d모양을 만드는것 
+        1.5, // 가로
+        1.5, // 세로
+        1.5  // 깊이
+      );
+
+    // 도넛 모양
+    // new THREE.TorusGeometry(
+    //   1, 도넛 전체 반지름
+    //   0.4, 도넛 관의 굵기
+    //   16, 관을 얼마나 부드럽게 할지
+    //   100 도덧 둘레를 얼마나 부드럽게 표현할지
+    // );
+
+    const material = new THREE.MeshNormalMaterial(); 
+    // 면의 방향에 따라 자동으로 여러 색을 보여주는 재질
+  /*
+    // 1. 한 가지 색으로 단순하게 표현
+    const material = new THREE.MeshBasicMaterial({
+      color: "red"
+    })
+    
+    // 2. 빛을 받는 일반적인 3D 재질
+    const material = new THREE.MeshStandardMaterial({
+      color: "red"
+    });
+
+          MeshStandardMaterial은 빛을 받으면 밝고 어두운 부분이 생기는 재질입니다. 
+          그래서 입체감이 훨씬 자연스럽습니다.
+          다만 이것을 사용하려면 보통 Light도 같이 만들어야 합니다.
+
+          // 라이트를 만든다
+          const light = new THREE.DirectionalLight("white", 3);
+
+          // 라이트 위치를 정한다
+          light.position.set(3, 3, 5);
+
+          // 라이트를 3D 공간에 넣는다
+          scene.add(light);
+
+          scene.add(cube); 
+          문장 아래에 넣는다
+
+
+   // 3. 반짝이는 느낌의 재질 역시 라이트가 있어야 반짝이는 느낌을 가질 수 있다.
+    const material = new THREE.MeshPhongMaterial({
+      color: "red",
+      shininess: 100
+    });
+   */
+    const cube = new THREE.Mesh(
+        geometry,
+        material
+      );
+
+
+    scene.add(cube);
+
+    // 여기에 라이트 추가
+
+    // ==============================
+    // GSAP 회전 구현
+    // ==============================
+
+    gsap.to(
+      cube.rotation,
+      {
+        x: Math.PI * 2, // three.js는 디그리 아님, radian임 즉  Math.PI * 2  는 360도
+        y: Math.PI * 2,
+
+        duration: 5,
+        repeat: -1, // 무한 반복
+        ease: "none"
+      }
+    );
+
+
+    // ==============================
+    // Three.js 화면 반복 출력
+    // ==============================
+
+    let animationId = 0;
+
+
+    const animate = () => {
+      animationId =
+        requestAnimationFrame(
+          animate
+        );
+
+
+      renderer.render(
+        scene,
+        camera
+      );
+
+    };
+
+
+    animate();
+
+
+    // ==============================
+    // 컴포넌트 종료시 정리
+    // ==============================
+
+    return () => {
+
+      cancelAnimationFrame(
+        animationId
+      );
+
+
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+
+
+      renderer.domElement.remove();
+    };
+
+  }, []);
+
+
+  return (
+
+    <div
+      ref={boxRef}
+      className={styles.cube}
+    />
+
+  );
+
+};
+
+export default Cube;
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/components/Header.tsx
+폴더: src/app/components
+전체 경로: C:\test\project01\src\app\components\Header.tsx
+------------------------- 코드 시작 -------------------------
+// 모든 페이지에서 사용하는 로고와 이동 메뉴를 표시합니다.
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import styles from "./Header.module.scss";
+
+// 현재 탭과 다른 탭에서 로그인 정보가 바뀌면 메뉴를 갱신합니다.
+const subscribe = (onChange: () => void) => {
+  window.addEventListener("login-change", onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    window.removeEventListener("login-change", onChange);
+    window.removeEventListener("storage", onChange);
+  };
+};
+
+const getLoginName = () => localStorage.getItem("name") || "";
+const getServerLoginName = () => "";
+
+const Header = () => {
+  const router = useRouter();
+  const loginName = useSyncExternalStore(subscribe, getLoginName, getServerLoginName);
+
+  const handleLogout = () => {
+    localStorage.removeItem("name");
+    localStorage.removeItem("loginUser");
+    window.dispatchEvent(new Event("login-change"));
+    router.replace("/login");
+  };
+
+  return (
+    <header className={styles.header}>
+      <div className={styles.inner}>
+        <Link href="/" className={styles.logo}>React AI Study</Link>
+        <nav className={styles.nav} aria-label="주 메뉴">
+          <Link href="/">홈</Link>
+          <Link href="/study">AI 학습</Link>
+          <Link href="/weather">날씨 API</Link>
+          <Link href="/signup">회원가입</Link>
+          {loginName ? <button type="button" onClick={handleLogout}>로그아웃</button> : <Link href="/login">로그인</Link>}
+          <Link href="/chat">채팅</Link>
+        </nav>
+      </div>
+    </header>
+  );
+};
+
+export default Header;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/components/HomeAnimations.tsx
+폴더: src/app/components
+전체 경로: C:\test\project01\src\app\components\HomeAnimations.tsx
+------------------------- 코드 시작 -------------------------
+// 홈 화면의 제목과 카드가 화면에 들어오면 애니메이션을 시작합니다.
+"use client";
+
+import { useEffect } from "react";
+import styles from "../page.module.scss";
+
+const HomeAnimations = () => {
+  useEffect(() => {
+    // 요소가 화면에 보이는지 표시하면 SCSS가 애니메이션을 실행합니다.
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        entry.target.setAttribute("data-in-view", String(entry.isIntersecting));
+      });
+    }, { threshold: 0.15 });
+
+    const targets = document.querySelectorAll(
+      `.${styles.hero}, .${styles.cardList} > article`,
+    );
+    targets.forEach((target) => observer.observe(target));
+
+    return () => {
+      observer.disconnect();
+      targets.forEach((target) => target.removeAttribute("data-in-view"));
+    };
+  }, []);
+
+  return null;
+};
+
+export default HomeAnimations;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/components/StudyCard.tsx
+폴더: src/app/components
+전체 경로: C:\test\project01\src\app\components\StudyCard.tsx
+------------------------- 코드 시작 -------------------------
+// 학습 방법 하나를 제목과 설명이 있는 카드로 보여 줍니다.
+import type {
+  StudyItem,
+} from "@/types/study";
+
+import styles from "./StudyCard.module.scss";
+
+type Props = {
+  item: StudyItem;
+};
+
+const StudyCard = ({
+  item,
+}: Props) => {
+  return (
+    <article className={styles.card}>
+      <span className={styles.number}>
+        {item.id}
+      </span>
+
+      <h3>
+        {item.title}
+      </h3>
+
+      <p>
+        {item.description}
+      </p>
+    </article>
+  );
+};
+
+export default StudyCard;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/components/ThreeBox.tsx
+폴더: src/app/components
+전체 경로: C:\test\project01\src\app\components\ThreeBox.tsx
+------------------------- 코드 시작 -------------------------
+// 채팅 화면에 회전하는 3D 정육면체를 그립니다.
+"use client";
+
+import { useEffect, useRef } from "react";
+
+import * as THREE from "three";
+
+import styles from "./ThreeBox.module.scss";
+
+const ThreeBox = () => {
+  const mountRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const mount = mountRef.current;
+
+    if (!mount) {
+      return;
+    }
+
+    // 3D 공간과 카메라, 화면을 그릴 도구를 준비합니다.
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+
+    camera.position.z = 4.2;
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+    });
+
+    renderer.setClearColor(0x000000, 0);
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    mount.appendChild(renderer.domElement);
+
+    // 정육면체와 테두리를 만들어 3D 공간에 넣습니다.
+    const geometry = new THREE.BoxGeometry(1.4, 1.4, 1.4);
+
+    const material = new THREE.MeshNormalMaterial();
+
+    const cube = new THREE.Mesh(geometry, material);
+
+    scene.add(cube);
+    cube.rotation.set(0.4, 0.6, 0);
+
+    const edgesGeometry = new THREE.EdgesGeometry(geometry);
+    const edgesMaterial = new THREE.LineBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.65,
+    });
+    cube.add(new THREE.LineSegments(edgesGeometry, edgesMaterial));
+
+    // 화면 크기가 바뀌면 카메라 비율과 그림 크기를 맞춥니다.
+    const handleResize = () => {
+      const width = mount.clientWidth;
+
+      const height = mount.clientHeight;
+
+      if (width === 0 || height === 0) {
+        return;
+      }
+
+      camera.aspect = width / height;
+
+      camera.updateProjectionMatrix();
+
+      renderer.setSize(width, height, false);
+
+      renderer.render(scene, camera);
+    };
+
+    handleResize();
+    const resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(mount);
+
+    // 지난 프레임부터 흐른 시간만큼 회전시켜 속도를 일정하게 유지합니다.
+    let previousTime: number | null = null;
+    renderer.setAnimationLoop((time) => {
+      const delta = previousTime === null
+        ? 0
+        : Math.min((time - previousTime) / 1000, 0.05);
+      previousTime = time;
+      cube.rotation.x += delta * Math.PI / 8;
+      cube.rotation.y += delta * Math.PI / 4;
+      renderer.render(scene, camera);
+    });
+
+    return () => {
+      // 화면을 벗어나면 애니메이션을 멈추고 그래픽 메모리를 정리합니다.
+      resizeObserver.disconnect();
+
+      renderer.setAnimationLoop(null);
+
+      edgesGeometry.dispose();
+      edgesMaterial.dispose();
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+
+      if (renderer.domElement.parentNode === mount) {
+        mount.removeChild(renderer.domElement);
+      }
+    };
+  }, []);
+
+  return (
+    <div className={styles.threeOut}>
+      <div ref={mountRef} className={styles.threeBox} aria-hidden="true" />
+      <h2 className={styles.threeTitle}>LIVE CHAT</h2>
+    </div>
+  );
+};
+
+export default ThreeBox;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/layout.tsx
+폴더: src/app
+전체 경로: C:\test\project01\src\app\layout.tsx
+------------------------- 코드 시작 -------------------------
+// 모든 페이지에 공통 메뉴와 기본 스타일을 적용합니다.
+import type { Metadata } from "next";
+import "@/styles/globals.scss";
+import Header from "./components/Header";
+
+export const metadata: Metadata = {
+  title: "React AI Study",
+  description: "Next.js AI React.js 학습 프로젝트",
+};
+
+type Props = {
+  children: React.ReactNode;
+};
+
+const RootLayout = ({ children }: Props) => {
+  return (
+    <html lang="ko" data-scroll-behavior="smooth">
+      <body>
+        <Header />
+        {children}
+      </body>
+    </html>
+  );
+};
+
+export default RootLayout;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/app/page.tsx
+폴더: src/app
+전체 경로: C:\test\project01\src\app\page.tsx
+------------------------- 코드 시작 -------------------------
+// React 학습 기능과 날씨 페이지를 소개하는 첫 화면입니다.
+import Link from "next/link";
+import StudyCard from "./components/StudyCard";
+import HomeAnimations from "./components/HomeAnimations";
+import { studyData } from "@/data/studyData";
+import styles from "./page.module.scss";
+
+const HomePage = () => {
+  return (
+    <main className={styles.main}>
+      <HomeAnimations />
+      <section className={styles.hero}>
+        <p className={styles.smallTitle}>
+          NEXT PROJECT 1
+        </p>
+
+        <h1>
+          Next.js 기반
+          <br />
+          AI 활용 <span className={styles.waveWord}>
+            <span className={styles.waveText}>React.js</span>
+            <span aria-hidden="true">
+              {Array.from("React.js").map((letter, index) => (
+                <span className={styles.waveLetter} key={index}>{letter}</span>
+              ))}
+            </span>
+          </span> 학습 site
+        </h1>
+
+        <p className={styles.description}>
+          OpenAI를 활용하여 React.js 학습을 서비스 합니다
+        </p>
+      </section>
+
+      <section className={styles.section}>
+        <h2>AI 학습 구성</h2>
+
+        <div className={styles.cardList}>
+          {studyData.map((item) => (
+            <StudyCard
+              key={item.id}
+              item={item}
+            />
+          ))}
+        </div>
+
+        <Link
+          href="/study"
+          className={styles.button}
+
+        >
+          AI 학습 바로가기
+        </Link>
+      </section>
+
+      <section className={styles.weatherSection}>
+        <div>
+          <span>
+            Tailwind CSS , OPEN WEATHER API
+          </span>
+
+          <h2>
+            Tailwind CSS 디자인된  지역별 날씨 확인 PAGE
+          </h2>
+
+          <p>
+            Tatilwind CSS 를  사용하여 리디자인 한 페이지<br />
+            도시를 검색하여 현재 온도, 습도, 풍속을 확인합니다.
+          </p>
+        </div>
+
+        <Link
+          href="/weather"
+          className={styles.weatherButton}
+        >
+          날씨 확인 바로가기
+        </Link>
+      </section>
+    </main>
+  );
+};
+
+export default HomePage;
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/data/studyData.ts
+폴더: src/data
+전체 경로: C:\test\project01\src\data\studyData.ts
+------------------------- 코드 시작 -------------------------
+// 홈 화면과 학습 화면에서 함께 사용하는 학습 방법 목록입니다.
+import type { StudyItem } from "@/types/study";
+
+export const studyData: StudyItem[] = [
+  {
+    id: 1,
+    title: "개념 설명",
+    description:
+      "궁금한 React 개념을 AI에게 쉽게 설명받습니다.",
+    mode: "explain",
+  },
+  {
+    id: 2,
+    title: "문제 만들기",
+    description:
+      "입력한 주제로 간단한 문제를 만들어줍니다.",
+    mode: "quiz",
+  },
+  {
+    id: 3,
+    title: "힌트 받기",
+    description:
+      "정답 대신 해결할 수 있는 힌트를 받습니다.",
+    mode: "hint",
+  },
+]
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/types/auth.ts
+폴더: src/types
+전체 경로: C:\test\project01\src\types\auth.ts
+------------------------- 코드 시작 -------------------------
+// 회원정보 타입
+export type User = {
+  id: number;
+  name: string;
+  username: string;
+};
+
+
+// 로그인 응답 타입
+export type LoginResponse = {
+  message: string;
+  user?: User;
+};
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/types/chat.ts
+폴더: src/types
+전체 경로: C:\test\project01\src\types\chat.ts
+------------------------- 코드 시작 -------------------------
+// 채팅 메시지에 필요한 데이터의 타입을 정합니다.
+export type ChatMessage = {
+  id: number;
+  userId: number;
+  nickname: string;
+  message: string;
+  createdAt: string;
+};
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/types/study.ts
+폴더: src/types
+전체 경로: C:\test\project01\src\types\study.ts
+------------------------- 코드 시작 -------------------------
+// 학습 방법과 AI 요청·응답 데이터의 타입을 정합니다.
+export type StudyMode =
+  | "explain"
+  | "quiz"
+  | "hint";
+
+export type StudyItem = {
+  id: number;
+  title: string;
+  description: string;
+  mode: StudyMode;
+};
+
+export type AiRequest = {
+  message: string;
+  mode: StudyMode;
+};
+
+export type AiResponse = {
+  answer: string;
+};
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/types/user.ts
+폴더: src/types
+전체 경로: C:\test\project01\src\types\user.ts
+------------------------- 코드 시작 -------------------------
+// 로그인 사용자와 회원가입·로그인 응답의 타입을 정합니다.
+export type LoginUser = {
+  id: number;
+
+  provider: "kakao" | "naver" | "local";
+  nickname: string;
+};
+
+export type AuthResponse = {
+  message: string;
+  user?: LoginUser;
+  expiresAt?: number;
+};
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: src/types/weather.ts
+폴더: src/types
+전체 경로: C:\test\project01\src\types\weather.ts
+------------------------- 코드 시작 -------------------------
+// 날씨 화면에서 사용하는 API 데이터의 타입을 정합니다.
+export type WeatherData = {
+  name: string;
+
+  main: {
+    temp: number;
+    humidity: number;
+  };
+
+  weather: {
+    main: string;
+    description: string;
+  }[];
+
+  wind: {
+    speed: number;
+  };
+};
+
+------------------------- 코드 끝 ---------------------------
+
+================================================================
+파일: tsconfig.json
+폴더: 
+전체 경로: C:\test\project01\tsconfig.json
+------------------------- 코드 시작 -------------------------
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts",
+    "**/*.mts"
+  ],
+  "exclude": ["node_modules"]
+}
+
+------------------------- 코드 끝 ---------------------------

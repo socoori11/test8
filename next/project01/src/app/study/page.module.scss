@@ -1,0 +1,51 @@
+@use "@/styles/giwa";
+
+.page { max-width:940px; margin:auto; padding:60px 24px 120px; section { margin-top:32px; padding:28px; border:1px solid #d6cdbb; background:#fffaf1; border-radius:4px; } h2 { margin-bottom:20px; font-size:20px; } section > button { padding:16px; margin:0 10px 16px 0; border:1px solid #c8bfad; border-radius:4px; background:#f5f0e6; color:#292d29; text-align:left; p { margin-top:8px; font-size:14px; } &[aria-pressed="true"] { background:#29483e; color:#fffaf1; } &:disabled { opacity:.6; cursor:wait; } } label { display:block; margin:18px 0 10px; } textarea { width:100%; min-height:140px; padding:16px; border:1px solid #c8bfad; border-radius:4px; background:#fffdf8; resize:vertical; margin-bottom:20px; } section > p { white-space:pre-wrap; line-height:1.9; overflow-wrap:anywhere; } }
+.title { p { color:#8e3d2e; letter-spacing:2px; } h1 { font-family: var(--font-gungseo); font-size:clamp(28px,5vw,40px); margin:16px 0; } span { color:#66675c; } }
+
+.title {
+  min-height: 300px;
+  padding: 40px 28px;
+  border: 1px solid #d6cdbb;
+  border-radius: 4px;
+  background: linear-gradient(90deg, rgba(250,245,233,.97), rgba(250,245,233,.84) 50%, rgba(250,245,233,.08) 80%), url('/images/joseon-study-seodang.webp') center / cover no-repeat;
+  span { display: block; max-width: 420px; line-height: 1.8; }
+}
+@media(max-width:600px) { .title { min-height: 360px; padding: 24px 20px 140px; background-image: linear-gradient(180deg, rgba(250,245,233,.98), rgba(250,245,233,.92) 55%, rgba(250,245,233,.1)), url('/images/joseon-study-seodang.webp'); background-position: right bottom; } }
+
+.page section > button { @include giwa.button; }
+
+.modeButtons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  max-width: 680px;
+  margin: 0 auto 28px;
+  align-items: start;
+
+  > button {
+    @include giwa.button;
+    width: 100%;
+    min-height: 110px;
+    margin: 0;
+    p { margin-top: 8px; font-size: 14px; line-height: 1.7; }
+  }
+
+  > button:nth-child(3) {
+    grid-column: 2;
+    width: 85%;
+    justify-self: center;
+    min-height: 88px;
+    padding: 16px 18px 12px;
+    font-size: 14px;
+    p { font-size: 13px; }
+  }
+}
+
+@media(max-width:600px) {
+  .modeButtons {
+    gap: 16px 12px;
+    > button { padding-inline: 12px; font-size: 14px; p { font-size: 12px; } }
+    > button:nth-child(3) { width: 94%; padding-inline: 10px; p { font-size: 12px; } }
+  }
+}
